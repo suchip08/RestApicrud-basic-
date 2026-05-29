@@ -1,44 +1,15 @@
 // ========== API Service Layer ==========
-// All fetch() calls to the backend REST API with JWT Authentication
+// All fetch() calls to the backend REST API
 
 const API_BASE = '/api';
 
-// ========== AUTH HELPERS ==========
-function getAuthHeaders() {
-    const token = sessionStorage.getItem('jwtToken');
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) {
-        headers['Authorization'] = 'Bearer ' + token;
-    }
-    return headers;
-}
-
-function checkAuth() {
-    if (!sessionStorage.getItem('jwtToken')) {
-        window.location.href = '/login.html';
-        return false;
-    }
-    return true;
-}
-
-function logout() {
-    sessionStorage.removeItem('jwtToken');
-    sessionStorage.removeItem('username');
-    window.location.href = '/login.html';
-}
-
-function getUsername() {
-    return sessionStorage.getItem('username') || 'User';
+// ========== HEADERS HELPERS ==========
+function getHeaders() {
+    return { 'Content-Type': 'application/json' };
 }
 
 // ========== API RESPONSE HANDLER ==========
 async function handleResponse(response) {
-    if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem('jwtToken');
-        sessionStorage.removeItem('username');
-        window.location.href = '/login.html';
-        throw new Error('Session expired. Please login again.');
-    }
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         if (errorData.errors) {
@@ -58,7 +29,7 @@ const ApiService = {
 
     getAllDepartments: async function () {
         const response = await fetch(`${API_BASE}/departments`, {
-            headers: getAuthHeaders()
+            headers: getHeaders()
         });
         await handleResponse(response);
         const data = await response.json();
@@ -67,7 +38,7 @@ const ApiService = {
 
     getDepartmentById: async function (id) {
         const response = await fetch(`${API_BASE}/departments/${id}`, {
-            headers: getAuthHeaders()
+            headers: getHeaders()
         });
         await handleResponse(response);
         return response.json();
@@ -76,7 +47,7 @@ const ApiService = {
     createDepartment: async function (data) {
         const response = await fetch(`${API_BASE}/departments`, {
             method: 'POST',
-            headers: getAuthHeaders(),
+            headers: getHeaders(),
             body: JSON.stringify(data)
         });
         await handleResponse(response);
@@ -86,7 +57,7 @@ const ApiService = {
     updateDepartment: async function (id, data) {
         const response = await fetch(`${API_BASE}/departments/${id}`, {
             method: 'PUT',
-            headers: getAuthHeaders(),
+            headers: getHeaders(),
             body: JSON.stringify(data)
         });
         await handleResponse(response);
@@ -96,16 +67,17 @@ const ApiService = {
     deleteDepartment: async function (id) {
         const response = await fetch(`${API_BASE}/departments/${id}`, {
             method: 'DELETE',
-            headers: getAuthHeaders()
+            headers: getHeaders()
         });
         await handleResponse(response);
+        return true;
     },
 
     // ========== EMPLOYEE ENDPOINTS ==========
 
-    getAllEmployees: async function () {
-        const response = await fetch(`${API_BASE}/employees`, {
-            headers: getAuthHeaders()
+    getAllEmployees: async function (page = 0, size = 10) {
+        const response = await fetch(`${API_BASE}/employees?page=${page}&size=${size}`, {
+            headers: getHeaders()
         });
         await handleResponse(response);
         const data = await response.json();
@@ -114,34 +86,16 @@ const ApiService = {
 
     getEmployeeById: async function (id) {
         const response = await fetch(`${API_BASE}/employees/${id}`, {
-            headers: getAuthHeaders()
+            headers: getHeaders()
         });
         await handleResponse(response);
         return response.json();
-    },
-
-    getEmployeesByDepartment: async function (departmentId) {
-        const response = await fetch(`${API_BASE}/employees/department/${departmentId}`, {
-            headers: getAuthHeaders()
-        });
-        await handleResponse(response);
-        return response.json();
-    },
-
-    // Search employees by keyword
-    searchEmployees: async function (keyword) {
-        const response = await fetch(`${API_BASE}/employees/search?keyword=${encodeURIComponent(keyword)}`, {
-            headers: getAuthHeaders()
-        });
-        await handleResponse(response);
-        const data = await response.json();
-        return data.content !== undefined ? data.content : data;
     },
 
     createEmployee: async function (data) {
         const response = await fetch(`${API_BASE}/employees`, {
             method: 'POST',
-            headers: getAuthHeaders(),
+            headers: getHeaders(),
             body: JSON.stringify(data)
         });
         await handleResponse(response);
@@ -151,7 +105,7 @@ const ApiService = {
     updateEmployee: async function (id, data) {
         const response = await fetch(`${API_BASE}/employees/${id}`, {
             method: 'PUT',
-            headers: getAuthHeaders(),
+            headers: getHeaders(),
             body: JSON.stringify(data)
         });
         await handleResponse(response);
@@ -161,9 +115,19 @@ const ApiService = {
     deleteEmployee: async function (id) {
         const response = await fetch(`${API_BASE}/employees/${id}`, {
             method: 'DELETE',
-            headers: getAuthHeaders()
+            headers: getHeaders()
         });
         await handleResponse(response);
+        return true;
+    },
+
+    searchEmployees: async function (keyword, page = 0, size = 10) {
+        const response = await fetch(`${API_BASE}/employees/search?keyword=${encodeURIComponent(keyword)}&page=${page}&size=${size}`, {
+            headers: getHeaders()
+        });
+        await handleResponse(response);
+        const data = await response.json();
+        return data.content !== undefined ? data.content : data;
     }
 };
 

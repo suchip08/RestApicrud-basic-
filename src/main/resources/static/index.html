@@ -19,7 +19,6 @@
             <li><a href="/" class="active">Dashboard</a></li>
             <li><a href="pages/employees.html">Employees</a></li>
             <li><a href="pages/departments.html">Departments</a></li>
-            <li><a href="#" onclick="logout()" style="color: var(--danger);">🚪 Logout</a></li>
         </ul>
     </nav>
 
@@ -30,7 +29,7 @@
         <div class="page-header">
             <div>
                 <h1>Dashboard</h1>
-                <p>Welcome, <strong id="welcomeUser">User</strong>! Manage your organization.</p>
+                <p>Manage your organization's employees and departments.</p>
             </div>
         </div>
 
@@ -99,10 +98,7 @@
 
     <script src="js/api.js"></script>
     <script>
-        if (!checkAuth()) { /* redirects */ } else {
-            document.getElementById('welcomeUser').textContent = getUsername();
-            loadDashboard();
-        }
+        loadDashboard();
 
         async function loadDashboard() {
             try {
